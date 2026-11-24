@@ -1,0 +1,2 @@
+# Cloudflare
+Full (strict). Permiteți 80/443 numai din prefixele oficiale Cloudflare IPv4/IPv6; accesul management separat. NGINX trebuie să aibă set_real_ip_from exclusiv pentru proxy-uri autorizate și real_ip_header CF-Connecting-IP. Verificați configurația efectivă nginx -T și logurile cu cereri reale. Nu blocați IP-urile Cloudflare în firewall bouncer. Testați Docker FORWARD și INPUT. Actualizarea automată a prefixelor trebuie să valideze listele și să păstreze ultima configurație bună.

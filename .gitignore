@@ -1,0 +1,6 @@
+.env
+state/
+backups/
+reports/
+*.pem
+*.key

@@ -1,0 +1,45 @@
+services:
+  npm:
+    image: ${NPM_IMAGE:?set pinned image}
+    restart: unless-stopped
+    ports:
+      - "${WEB_IP}:80:80"
+      - "${WEB_IP}:443:443"
+      - "${MANAGEMENT_IP}:81:81"
+    volumes:
+      - ./state/npm/data:/data
+      - ./state/npm/letsencrypt:/etc/letsencrypt
+    networks: [edge, security]
+  crowdsec:
+    image: ${CROWDSEC_IMAGE:?set pinned image}
+    restart: unless-stopped
+    environment:
+      COLLECTIONS: "crowdsecurity/nginx crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules"
+    volumes:
+      - ./state/crowdsec/config:/etc/crowdsec
+      - ./state/crowdsec/data:/var/lib/crowdsec/data
+      - ./config/crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
+      - ./state/npm/data/logs:/var/log/npm:ro
+    networks: [security, edge]
+  prometheus:
+    image: ${PROMETHEUS_IMAGE:?set pinned image}
+    restart: unless-stopped
+    volumes:
+      - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus:/prometheus
+    networks: [security]
+  grafana:
+    image: ${GRAFANA_IMAGE:?set pinned image}
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./config/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    networks: [security]
+networks:
+  edge: {}
+  security:
+    internal: true
+volumes:
+  prometheus: {}
+  grafana: {}
