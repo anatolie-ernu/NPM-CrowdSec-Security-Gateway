@@ -1,4 +1,10 @@
 .env
+.env.*
+!.env.example
+*.env
+*.env.backup-*
+*.env.tmp.*
+secrets/
 state/
 backups/
 reports/
