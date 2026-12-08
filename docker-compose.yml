@@ -28,11 +28,11 @@ services:
   npm:
     image: ${NPM_IMAGE:?set pinned image}
     restart: unless-stopped
-    # Local-only bootstrap until firewall enforcement is validated.
+    # Bind to explicitly configured host addresses. Restrict access upstream until host ACLs are implemented.
     ports:
-      - "127.0.0.1:${NPM_HTTP_PORT:-80}:80"
-      - "127.0.0.1:${NPM_HTTPS_PORT:-443}:443"
-      - "127.0.0.1:${NPM_ADMIN_PORT:-81}:81"
+      - "${WEB_IP:?set local web IP}:${NPM_HTTP_PORT:-80}:80"
+      - "${WEB_IP:?set local web IP}:${NPM_HTTPS_PORT:-443}:443"
+      - "${MANAGEMENT_IP:?set local management IP}:${NPM_ADMIN_PORT:-81}:81"
     environment:
       DB_POSTGRES_HOST: postgres
       DB_POSTGRES_PORT: 5432
@@ -69,7 +69,7 @@ services:
   grafana:
     image: ${GRAFANA_IMAGE:?set pinned image}
     restart: unless-stopped
-    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+    ports: ["${GRAFANA_IP:-127.0.0.1}:${GRAFANA_PORT:-3000}:3000"]
     environment:
       GF_DATABASE_TYPE: postgres
       GF_DATABASE_HOST: postgres:5432
